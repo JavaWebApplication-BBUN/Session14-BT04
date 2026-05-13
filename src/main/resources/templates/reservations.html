@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Rikkei Mall - Đơn hàng</title>
+</head>
+<body>
+    <a href="/">Sản phẩm</a> | <a href="/reservations">Đơn hàng</a>
+    <h2>Quản lý đơn hàng tạm giữ</h2>
+
+    <p th:if="${success}" style="color:green" th:text="${success}"></p>
+    <p th:if="${error}" style="color:red" th:text="${error}"></p>
+
+    <table border="1">
+        <tr>
+            <th>Mã đơn</th>
+            <th>Sản phẩm</th>
+            <th>Số lượng</th>
+            <th>Trạng thái</th>
+            <th>Tạo lúc</th>
+            <th>Hết hạn</th>
+            <th>Hành động</th>
+        </tr>
+        <tr th:each="r : ${reservations}">
+            <td th:text="'#' + ${r.id}"></td>
+            <td th:text="${r.productName}"></td>
+            <td th:text="${r.reservedQuantity}"></td>
+            <td th:text="${r.statusName}"></td>
+            <td th:text="${r.createdAtFormatted}"></td>
+            <td th:text="${r.expiresAtFormatted}"></td>
+            <td>
+                <div th:if="${r.statusName == 'PENDING'}">
+                    <form th:action="@{/pay/{id}(id=${r.id})}" method="post" style="display:inline;">
+                        <button type="submit">Thanh toán</button>
+                    </form>
+                    <form th:action="@{/cancel/{id}(id=${r.id})}" method="post" style="display:inline;">
+                        <button type="submit">Hủy</button>
+                    </form>
+                </div>
+                <span th:if="${r.statusName != 'PENDING'}">-</span>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(reservations)}">
+            <td colspan="7">Chưa có đơn hàng nào</td>
+        </tr>
+    </table>
+</body>
+</html>
